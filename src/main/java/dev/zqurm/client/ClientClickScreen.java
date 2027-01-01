@@ -46,6 +46,21 @@ public final class ClientClickScreen extends Screen {
             addToggle("Keystrokes", ClientFeatures.showKeystrokes, left + 18, y + 120, w, v -> {
                 ClientFeatures.showKeystrokes = v; ClientConfig.save();
             });
+        } else if ("PvP".equals(category)) {
+            int y = top + 88;
+            int w = panelWidth - 36;
+            addToggle("CPS Counter", ClientFeatures.showCps, left + 18, y, w, v -> {
+                ClientFeatures.showCps = v; ClientConfig.save();
+            });
+            addToggle("Ping Display", ClientFeatures.showPing, left + 18, y + 40, w, v -> {
+                ClientFeatures.showPing = v; ClientConfig.save();
+            });
+        } else {
+            int y = top + 88;
+            int w = panelWidth - 36;
+            addToggle("Performance Profile", ClientFeatures.performanceMode, left + 18, y, w, v -> {
+                ClientFeatures.performanceMode = v; ClientConfig.save();
+            });
         }
     }
 
@@ -94,11 +109,12 @@ public final class ClientClickScreen extends Screen {
             drawCard(context, "Armor Status", "Equipped armor and remaining durability", ClientFeatures.showArmorStatus, x, y + 80, w);
             drawCard(context, "Keystrokes", "Live WASD and jump input display", ClientFeatures.showKeystrokes, x, y + 120, w);
         } else if ("PvP".equals(category)) {
-            drawCard(context, "PvP toolkit", "CPS and combat information are the next milestone", false, x, y, w);
-            context.drawTextWithShadow(textRenderer, "No anti-cheat bypass or stealth modules.", x + 10, y + 42, MUTED);
+            drawCard(context, "CPS Counter", "Live left and right click rate", ClientFeatures.showCps, x, y, w);
+            drawCard(context, "Ping Display", "Connection latency in milliseconds", ClientFeatures.showPing, x, y + 40, w);
+            context.drawTextWithShadow(textRenderer, "Fair-play tools • no anti-cheat bypass", x + 10, y + 88, MUTED);
         } else {
-            drawCard(context, "Survival toolkit", "Durability and world information", false, x, y, w);
-            context.drawTextWithShadow(textRenderer, "More survival utilities are in development.", x + 10, y + 42, MUTED);
+            drawCard(context, "Performance Profile", "Temporarily caps FPS at 120 and view distance at 8", ClientFeatures.performanceMode, x, y, w);
+            context.drawTextWithShadow(textRenderer, "Your previous settings are restored when disabled.", x + 10, y + 42, MUTED);
         }
         context.drawTextWithShadow(textRenderer, "RIGHT SHIFT  •  CLOSE", left + 18, top + panelHeight - 17, MUTED);
         super.render(context, mouseX, mouseY, delta);
