@@ -34,33 +34,19 @@ public final class ClientClickScreen extends Screen {
         if ("HUD".equals(category)) {
             int y = top + 88;
             int w = panelWidth - 36;
-            addToggle("FPS Counter", ClientFeatures.showFps, left + 18, y, w, v -> {
-                ClientFeatures.showFps = v; ClientConfig.save();
-            });
-            addToggle("Coordinates", ClientFeatures.showCoordinates, left + 18, y + 40, w, v -> {
-                ClientFeatures.showCoordinates = v; ClientConfig.save();
-            });
-            addToggle("Armor Status", ClientFeatures.showArmorStatus, left + 18, y + 80, w, v -> {
-                ClientFeatures.showArmorStatus = v; ClientConfig.save();
-            });
-            addToggle("Keystrokes", ClientFeatures.showKeystrokes, left + 18, y + 120, w, v -> {
-                ClientFeatures.showKeystrokes = v; ClientConfig.save();
-            });
+            addModuleToggle(ModuleManager.FPS, left + 18, y, w);
+            addModuleToggle(ModuleManager.COORDINATES, left + 18, y + 40, w);
+            addModuleToggle(ModuleManager.ARMOR, left + 18, y + 80, w);
+            addModuleToggle(ModuleManager.KEYSTROKES, left + 18, y + 120, w);
         } else if ("PvP".equals(category)) {
             int y = top + 88;
             int w = panelWidth - 36;
-            addToggle("CPS Counter", ClientFeatures.showCps, left + 18, y, w, v -> {
-                ClientFeatures.showCps = v; ClientConfig.save();
-            });
-            addToggle("Ping Display", ClientFeatures.showPing, left + 18, y + 40, w, v -> {
-                ClientFeatures.showPing = v; ClientConfig.save();
-            });
+            addModuleToggle(ModuleManager.CPS, left + 18, y, w);
+            addModuleToggle(ModuleManager.PING, left + 18, y + 40, w);
         } else {
             int y = top + 88;
             int w = panelWidth - 36;
-            addToggle("Performance Profile", ClientFeatures.performanceMode, left + 18, y, w, v -> {
-                ClientFeatures.performanceMode = v; ClientConfig.save();
-            });
+            addModuleToggle(ModuleManager.PERFORMANCE, left + 18, y, w);
         }
     }
 
@@ -71,10 +57,10 @@ public final class ClientClickScreen extends Screen {
         }).dimensions(x, y, w, 21).build());
     }
 
-    private void addToggle(String name, boolean enabled, int x, int y, int w,
-                           java.util.function.Consumer<Boolean> setter) {
+    private void addModuleToggle(ModuleManager.Module module, int x, int y, int w) {
+        boolean enabled = ModuleManager.isEnabled(module);
         addDrawableChild(ButtonWidget.builder(Text.literal(enabled ? "ON" : "OFF"), b -> {
-            setter.accept(!enabled);
+            ModuleManager.toggle(module);
             init();
         }).dimensions(x + w - 48, y + 7, 36, 18).build());
     }
