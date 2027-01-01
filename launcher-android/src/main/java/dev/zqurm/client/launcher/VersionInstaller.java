@@ -54,12 +54,96 @@ final class VersionInstaller {
                     post(callback, "Downloading Minecraft client JAR…");
                     downloadVerified(clientUrl, clientJar, clientSha1, expectedSize, callback);
                 }
-                post(callback, "Verified client JAR and version metadata.");
-                finish(callback, true, "Minecraft " + versionId + " metadata and client JAR installed.", versionDir);
+                post(callback, "Downloading compatible library artifacts…");
+                int libraryCount = downloadLibraries(metadata, callback);
+                post(callback, "Downloading asset index and game assets…");
+                int assetCount = downloadAssets(metadata, callback);
+                post(callback, "Verified client, libraries and assets.");
+                finish(callback, true, "Minecraft " + versionId + " files installed: client JAR, " + libraryCount + " library artifacts and " + assetCount + " asset objects.", versionDir);
             } catch (Exception e) {
                 finish(callback, false, "Installation failed: " + safeMessage(e), versionDir);
             }
         });
+    }
+
+    private int downloadLibraries(JSONObject metadata, Callback callback) throws Exception {
+        JSONArray libraries=metadata.optJSONArray("libraries");
+        if(libraries==null)return 0;
+        File root=new File(context.getFilesDir(),"minecraft/libraries");
+        int installed=0;
+        for(int i=0;i<libraries.length();i++) {
+            JSONObject lib=libraries.optJSONObject(i);
+            if(lib==null || !allowedOnAndroid(lib.optJSONArray("rules")))continue;
+            JSONObject downloads=lib.optJSONObject("downloads");
+            JSONObject artifact=downloads==null?null:downloads.optJSONObject("artifact");
+            if(artifact==null)continue;
+            String relative=artifact.optString("path","");
+            String url=artifact.optString("url","");
+            if(relative.isEmpty()||url.isEmpty())continue;
+            File target=safeChild(root,relative);
+            String hash=artifact.optString("sha1","");
+            long size=artifact.optLong("size",-1);
+            if(!verify(target,hash))downloadVerified(url,target,hash,size,callback);
+            installed++;
+            if(installed%8==0)post(callback,"Libraries: "+installed+" downloaded/verified…");
+        }
+        return installed;
+    }
+
+    private boolean allowedOnAndroid(JSONArray rules) {
+        if(rules==null||rules.length()==0)return true;
+        boolean allowed=false;
+        for(int i=0;i<rules.length();i++) {
+            JSONObject rule=rules.optJSONObject(i);
+            if(rule==null)continue;
+            JSONObject os=rule.optJSONObject("os");
+            if(os!=null) {
+                String name=os.optString("name","");
+                if(!name.isEmpty() && !"android".equals(name))continue;
+            }
+            allowed="allow".equals(rule.optString("action"));
+        }
+        return allowed;
+    }
+
+    private int downloadAssets(JSONObject metadata, Callback callback) throws Exception {
+        JSONObject assetIndex=metadata.optJSONObject("assetIndex");
+        if(assetIndex==null)throw new IOException("Version metadata has no asset index.");
+        String indexId=assetIndex.optString("id","");
+        String indexUrl=assetIndex.optString("url","");
+        if(indexId.isEmpty()||indexUrl.isEmpty())throw new IOException("Asset index metadata is incomplete.");
+        JSONObject index=getJsonVerified(indexUrl,assetIndex.optString("sha1",""));
+        File assetsRoot=new File(context.getFilesDir(),"minecraft/assets");
+        File indexes=new File(assetsRoot,"indexes");
+        if(!indexes.exists()&&!indexes.mkdirs())throw new IOException("Could not create asset index directory.");
+        writeJsonAtomically(new File(indexes,indexId+".json"),index.toString());
+        JSONObject objects=index.optJSONObject("objects");
+        if(objects==null)throw new IOException("Asset index has no objects map.");
+        int total=objects.length(),done=0;
+        java.util.Iterator<String> keys=objects.keys();
+        while(keys.hasNext()) {
+            String logicalName=keys.next();
+            JSONObject item=objects.optJSONObject(logicalName);
+            if(item==null)continue;
+            String hash=item.optString("hash","");
+            long size=item.optLong("size",-1);
+            if(hash.length()!=40)throw new IOException("Invalid asset hash for "+logicalName);
+            String prefix=hash.substring(0,2);
+            File target=safeChild(new File(assetsRoot,"objects"),prefix+"/"+hash);
+            if(!verify(target,hash))downloadVerified("https://resources.download.minecraft.net/"+prefix+"/"+hash,target,hash,size,callback);
+            done++;
+            if(done%40==0||done==total)post(callback,"Game assets: "+done+" / "+total);
+        }
+        return done;
+    }
+
+    private File safeChild(File root,String relative)throws IOException {
+        File base=root.getCanonicalFile();
+        File target=new File(base,relative).getCanonicalFile();
+        if(!target.toPath().startsWith(base.toPath()))throw new IOException("Unsafe download path in version metadata.");
+        File parent=target.getParentFile();
+        if(!parent.exists()&&!parent.mkdirs())throw new IOException("Could not create download directory.");
+        return target;
     }
 
     private JSONObject findVersion(JSONArray entries, String id) {
