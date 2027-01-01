@@ -159,7 +159,10 @@ public class MainActivity extends Activity {
             }).show();
     }
     private void removeProfile() {
-        List<String> accounts=new ArrayList<>(getAccounts()); accounts.removeIf(n->n.equals(selectedProfile));
+        List<String> accounts=new ArrayList<>(getAccounts());
+        for (java.util.Iterator<String> it=accounts.iterator(); it.hasNext();) {
+            if (it.next().equals(selectedProfile)) it.remove();
+        }
         if(accounts.isEmpty()){message("No other profiles","Create or select another profile before removing this one.");return;}
         String[] choices=accounts.toArray(new String[0]);
         new AlertDialog.Builder(this).setTitle("Remove local profile").setItems(choices,(d,which)->{
