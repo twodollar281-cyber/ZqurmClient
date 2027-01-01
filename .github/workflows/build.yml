@@ -1,4 +1,4 @@
-name: Build Zqurm Client
+name: Build ZqurmClient integration prototype
 
 on:
   push:
@@ -28,12 +28,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Fabric client mod
+      - name: Build current Fabric integration prototype
         run: gradle build --no-daemon
 
-      - name: Upload mod JAR
+      - name: Upload integration prototype JAR
         uses: actions/upload-artifact@v4
         with:
-          name: zqurm-client-fabric-1.20.1
+          name: zqurmclient-fabric-prototype-1.20.1
           path: build/libs/*.jar
           if-no-files-found: error
