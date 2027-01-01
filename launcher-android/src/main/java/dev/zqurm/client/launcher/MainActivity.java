@@ -182,22 +182,26 @@ public class MainActivity extends Activity {
         });
     }
     private void installSelectedVersion(TextView button) {
-        button.setEnabled(false);
-        button.setText("INSTALLING…");
-        installStatus.setText("Preparing verified download…");
-        new VersionInstaller(this).install(selectedVersion,new VersionInstaller.Callback(){
-            public void onProgress(String message){installStatus.setText(message);}
-            public void onComplete(boolean success,String message,java.io.File directory){
-                button.setEnabled(true); button.setText("↓    INSTALL SELECTED VERSION");
-                installStatus.setText(message);
-                if(success) {
-                    prefs.edit().putString("installed_"+selectedVersion,directory.getAbsolutePath()).apply();
-                    new AlertDialog.Builder(MainActivity.this).setTitle("Version files downloaded")
-                        .setMessage(message+"\\n\\nLibraries, assets and the Android Java/graphics runtime are still required before this version can launch.")
-                        .setPositiveButton("OK",null).show();
-                } else message("Version download failed",message);
-            }
-        });
+        new AlertDialog.Builder(this).setTitle("Install Minecraft "+selectedVersion+"?")
+            .setMessage("This downloads the official client, libraries and asset files from Mojang. It may use a large amount of mobile data and storage. Continue?")
+            .setNegativeButton("Cancel",null).setPositiveButton("Download",(dialog,which)->{
+                button.setEnabled(false);
+                button.setText("INSTALLING…");
+                installStatus.setText("Preparing verified download…");
+                new VersionInstaller(this).install(selectedVersion,new VersionInstaller.Callback(){
+                    public void onProgress(String message){installStatus.setText(message);}
+                    public void onComplete(boolean success,String message,java.io.File directory){
+                        button.setEnabled(true); button.setText("↓    INSTALL SELECTED VERSION");
+                        installStatus.setText(message);
+                        if(success) {
+                            prefs.edit().putString("installed_"+selectedVersion,directory.getAbsolutePath()).apply();
+                            new AlertDialog.Builder(MainActivity.this).setTitle("Version files downloaded")
+                                .setMessage(message+"\\n\\nThe compatible Java runtime, Android graphics/input backend and launch integration are still required before this version can start.")
+                                .setPositiveButton("OK",null).show();
+                        } else message("Version download failed",message);
+                    }
+                });
+            }).show();
     }
 
     private void chooseVersion() {
