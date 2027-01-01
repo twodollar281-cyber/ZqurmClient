@@ -140,7 +140,8 @@ final class VersionInstaller {
     private File safeChild(File root,String relative)throws IOException {
         File base=root.getCanonicalFile();
         File target=new File(base,relative).getCanonicalFile();
-        if(!target.toPath().startsWith(base.toPath()))throw new IOException("Unsafe download path in version metadata.");
+        String basePath=base.getPath()+File.separator;
+        if(!target.getPath().startsWith(basePath))throw new IOException("Unsafe download path in version metadata.");
         File parent=target.getParentFile();
         if(!parent.exists()&&!parent.mkdirs())throw new IOException("Could not create download directory.");
         return target;
