@@ -22,6 +22,9 @@ public final class ClientConfig {
             ClientFeatures.showCoordinates = read(json, "showCoordinates", true);
             ClientFeatures.showArmorStatus = read(json, "showArmorStatus", true);
             ClientFeatures.showKeystrokes = read(json, "showKeystrokes", true);
+            ClientFeatures.showCps = read(json, "showCps", true);
+            ClientFeatures.showPing = read(json, "showPing", true);
+            ClientFeatures.performanceMode = read(json, "performanceMode", false);
         } catch (Exception e) {
             ZqurmClient.LOGGER.warn("Could not load Zqurm Client settings; defaults will be used.", e);
         }
@@ -35,6 +38,9 @@ public final class ClientConfig {
         json.addProperty("showCoordinates", ClientFeatures.showCoordinates);
         json.addProperty("showArmorStatus", ClientFeatures.showArmorStatus);
         json.addProperty("showKeystrokes", ClientFeatures.showKeystrokes);
+        json.addProperty("showCps", ClientFeatures.showCps);
+        json.addProperty("showPing", ClientFeatures.showPing);
+        json.addProperty("performanceMode", ClientFeatures.performanceMode);
         try {
             Path file = path();
             Files.createDirectories(file.getParent());
