@@ -32,8 +32,6 @@ replacements = {
         "'dev.zqurm.client.launcher.scoped.controlfolder.debug'",
     "'org.angelauramc.amethyst.scoped.gamefolder'":
         "'dev.zqurm.client.launcher.scoped.gamefolder'",
-    "'org.angelauramc.amethyst.scoped.controlfolder'":
-        "'dev.zqurm.client.launcher.scoped.controlfolder'",
     "'org.angelauramc.amethyst'":
         "'dev.zqurm.client.launcher'",
 }
