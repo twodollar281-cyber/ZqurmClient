@@ -1,9 +1,14 @@
 pluginManagement {
     repositories {
+        google()
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
         mavenCentral()
     }
+    plugins {
+        id 'com.android.application' version '8.6.1' apply false
+    }
 }
 
-rootProject.name = 'zqurm-client'
+rootProject.name = 'ZqurmClient'
+include ':launcher-android'
