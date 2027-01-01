@@ -68,9 +68,17 @@ public final class ClientClickScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0x99050A12);
         context.fill(left, top, left + panelWidth, top + panelHeight, BG);
-        context.fill(left, top, left + panelWidth, top + 3, ACCENT);
-        context.drawTextWithShadow(textRenderer, "ZQURM", left + 18, top + 17, WHITE);
-        context.drawTextWithShadow(textRenderer, "CLIENT  /  1.20.1", left + 80, top + 17, ACCENT);
+        float pulse = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 420.0);
+        int accentWidth = (int) (panelWidth * (0.72f + pulse * 0.20f));
+        context.fill(left, top, left + accentWidth, top + 3, ACCENT);
+        // Original ZQURM monogram: a small animated blue tile and geometric Z.
+        int logoX = left + 18, logoY = top + 12;
+        context.fill(logoX, logoY, logoX + 22, logoY + 22, 0xFF2368A8);
+        context.fill(logoX + 5, logoY + 5, logoX + 17, logoY + 8, WHITE);
+        context.fill(logoX + 14, logoY + 8, logoX + 17, logoY + 14, WHITE);
+        context.fill(logoX + 5, logoY + 14, logoX + 17, logoY + 17, WHITE);
+        context.drawTextWithShadow(textRenderer, "ZQURM", left + 47, top + 17, WHITE);
+        context.drawTextWithShadow(textRenderer, "CLIENT  /  1.20.1", left + 109, top + 17, ACCENT);
         context.drawTextWithShadow(textRenderer, "CLEAN • MODULAR • MOBILE-CONSCIOUS", left + 18, top + 38, MUTED);
 
         int tabWidth = (panelWidth - 48) / 3;
