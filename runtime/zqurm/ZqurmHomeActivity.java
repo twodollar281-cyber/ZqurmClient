@@ -126,7 +126,10 @@ public final class ZqurmHomeActivity extends LauncherActivity {
         FrameLayout root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFF030B1A, 0xFF071B3A, 0xFF030918}));
-        setContentView(root);
+        FrameLayout activityContent = findViewById(android.R.id.content);
+        View upstreamRoot = activityContent.getChildAt(0);
+        if (upstreamRoot != null) upstreamRoot.setVisibility(View.GONE);
+        activityContent.addView(root, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.HORIZONTAL);
