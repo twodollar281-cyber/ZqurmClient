@@ -12,9 +12,9 @@
 
 ## Current status
 
-The repository contains an Android launcher UI prototype and an early Fabric 1.20.1 in-game integration prototype. The Android app supports local profile creation, selection and removal, profile-specific version choices, and a searchable list of official Minecraft release versions. A first verified installer milestone now downloads the selected release's version metadata JSON and client JAR, checking Mojang's SHA-1 metadata and the JAR size before finalizing files. It does not yet install every runtime dependency or launch Minecraft.
+The repository contains an Android launcher UI prototype and an early Fabric 1.20.1 in-game integration prototype. The Android app supports local profile creation, selection and removal, profile-specific version choices, and a searchable list of official Minecraft release versions. The version installer now downloads the selected release's metadata JSON, client JAR, applicable generic library artifacts, asset index and asset objects. It verifies Mojang-provided SHA-1 values and file sizes, reuses already verified files and warns before potentially large data/storage use. It does not yet install every runtime dependency or launch Minecraft.
 
-The Fabric code remains an integration prototype, not the independent client itself. The remaining installation stages include libraries, asset index/objects, a compatible Java runtime, Android graphics/input integration and launch orchestration. Legitimate account authentication for servers that require it remains a separate future provider; local profiles are not authenticated identities.
+The Fabric code remains an integration prototype, not the independent client itself. The remaining installation stages include Android-specific native library selection/extraction, a compatible Java runtime, Android graphics/input integration and launch orchestration. Legitimate account authentication for servers that require it remains a separate future provider; local profiles are not authenticated identities.
 
 ## Architecture
 
