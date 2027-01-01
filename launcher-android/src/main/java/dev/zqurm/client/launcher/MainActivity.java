@@ -19,7 +19,7 @@ import java.util.*;
 public class MainActivity extends Activity {
     private static final String PREFS = "zqurm_launcher";
     private LinearLayout root, profileRow;
-    private TextView profileName, versionValue, versionMeta, status;
+    private TextView profileName, versionValue, versionMeta, status, installStatus;
     private String selectedProfile = "Player";
     private String selectedVersion = "1.20.1";
     private SharedPreferences prefs;
@@ -99,6 +99,13 @@ public class MainActivity extends Activity {
         versionValue=text(selectedVersion+"  ▾",16,0xFF8FC5FF,true); versionRow.addView(versionValue);
         versionRow.setOnClickListener(v->chooseVersion()); root.addView(versionRow,lp(-1,64));
 
+        TextView install=text("↓    INSTALL SELECTED VERSION",14,0xFFB8D9FF,true);
+        install.setGravity(Gravity.CENTER); install.setBackground(shape(0xFF16345A,0xFF315B88,14));
+        LinearLayout.LayoutParams installLp=lp(-1,52); installLp.topMargin=dp(12); root.addView(install,installLp);
+        installStatus=text("Downloads official version metadata and client JAR.",10,0xFF7894B8,false);
+        installStatus.setPadding(dp(4),dp(9),dp(4),0); root.addView(installStatus);
+        install.setOnClickListener(v->installSelectedVersion(install));
+
         TextView play=text("▶    PLAY",17,0xFF06152A,true); play.setGravity(Gravity.CENTER);
         play.setBackground(shape(0xFF69B7FF,0,16));
         LinearLayout.LayoutParams playLp=lp(-1,58); playLp.topMargin=dp(25); root.addView(play,playLp);
@@ -174,6 +181,25 @@ public class MainActivity extends Activity {
             versionMeta.setText(online?versions.size()+" official releases • searchable list":"Offline list • connect to load the full official catalogue");
         });
     }
+    private void installSelectedVersion(TextView button) {
+        button.setEnabled(false);
+        button.setText("INSTALLING…");
+        installStatus.setText("Preparing verified download…");
+        new VersionInstaller(this).install(selectedVersion,new VersionInstaller.Callback(){
+            public void onProgress(String message){installStatus.setText(message);}
+            public void onComplete(boolean success,String message,java.io.File directory){
+                button.setEnabled(true); button.setText("↓    INSTALL SELECTED VERSION");
+                installStatus.setText(message);
+                if(success) {
+                    prefs.edit().putString("installed_"+selectedVersion,directory.getAbsolutePath()).apply();
+                    new AlertDialog.Builder(MainActivity.this).setTitle("Version files downloaded")
+                        .setMessage(message+"\\n\\nLibraries, assets and the Android Java/graphics runtime are still required before this version can launch.")
+                        .setPositiveButton("OK",null).show();
+                } else message("Version download failed",message);
+            }
+        });
+    }
+
     private void chooseVersion() {
         if(versions.isEmpty()){message("Loading versions","The version catalogue is still loading. Try again in a moment.");return;}
         LinearLayout panel=vertical(); panel.setPadding(dp(16),dp(8),dp(16),dp(8));
