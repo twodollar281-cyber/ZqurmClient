@@ -12,9 +12,9 @@
 
 ## Current status
 
-The repository contains an Android launcher UI prototype and an early Fabric 1.20.1 in-game integration prototype. The Android app now supports local profile creation, selection and removal, profile-specific version choices, and a searchable list of official Minecraft release versions. It does not yet install or launch Minecraft.
+The repository contains an Android launcher UI prototype and an early Fabric 1.20.1 in-game integration prototype. The Android app supports local profile creation, selection and removal, profile-specific version choices, and a searchable list of official Minecraft release versions. A first verified installer milestone now downloads the selected release's version metadata JSON and client JAR, checking Mojang's SHA-1 metadata and the JAR size before finalizing files. It does not yet install every runtime dependency or launch Minecraft.
 
-The Fabric code remains an integration prototype, not the independent client itself. Android runtime, graphics/input integration, version file downloads and legitimate account authentication are still required before gameplay can start.
+The Fabric code remains an integration prototype, not the independent client itself. The remaining installation stages include libraries, asset index/objects, a compatible Java runtime, Android graphics/input integration and launch orchestration. Legitimate account authentication for servers that require it remains a separate future provider; local profiles are not authenticated identities.
 
 ## Architecture
 
