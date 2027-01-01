@@ -1,0 +1,3 @@
+[submodule "runtime/amethyst"]
+	path = runtime/amethyst
+	url = https://github.com/AngelAuraMC/Amethyst-Android.git
