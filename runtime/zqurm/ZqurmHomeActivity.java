@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -16,6 +18,7 @@ import android.widget.Toast;
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -41,6 +44,7 @@ public final class ZqurmHomeActivity extends LauncherActivity {
     private TextView playerValue;
     private TextView versionValue;
     private TextView statusValue;
+    private final Handler launchHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle state) {
@@ -201,8 +205,8 @@ public final class ZqurmHomeActivity extends LauncherActivity {
     private void launchMinecraft() {
         try {
             prepareRuntimeProfile(getApplicationContext());
-            statusValue.setText("Preparing Minecraft " + versionId + "…");
-            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+            statusValue.setText("Checking official Minecraft release metadata…");
+            waitForReleaseMetadata(0);
         } catch (Exception error) {
             statusValue.setText("Could not start: " + error.getMessage());
             new AlertDialog.Builder(this)
@@ -211,6 +215,30 @@ public final class ZqurmHomeActivity extends LauncherActivity {
                     .setPositiveButton("OK", null)
                     .show();
         }
+    }
+
+    private void waitForReleaseMetadata(int attempt) {
+        if (isFinishing()) return;
+        if (AsyncMinecraftDownloader.getListedVersion(versionId) != null) {
+            statusValue.setText("Starting Minecraft " + versionId + "…");
+            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+            return;
+        }
+        File installedJson = new File(Tools.DIR_HOME_VERSION,
+                versionId + File.separator + versionId + ".json");
+        if (installedJson.isFile() && installedJson.length() > 0) {
+            statusValue.setText("Starting installed Minecraft " + versionId + "…");
+            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+            return;
+        }
+        if (attempt >= 40) {
+            statusValue.setText("Release list unavailable. Check internet and try again.");
+            Toast.makeText(this,
+                    "Could not load Minecraft release metadata. Connect to the internet and retry.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        launchHandler.postDelayed(() -> waitForReleaseMetadata(attempt + 1), 500);
     }
 
     private void editPlayer() {
