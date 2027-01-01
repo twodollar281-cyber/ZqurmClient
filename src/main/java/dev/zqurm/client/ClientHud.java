@@ -12,7 +12,8 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayDeque;
 
 public final class ClientHud {
-    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
+    private static final ArrayDeque<Long> LEFT_CLICKS = new ArrayDeque<>();
+    private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean leftWasDown;
     private static boolean rightWasDown;
     private static Integer previousFpsLimit;
@@ -42,7 +43,7 @@ public final class ClientHud {
             y += 18;
         }
         if (ClientFeatures.showCps) {
-            pill(context, client, "CPS  " + CLICKS.size(), x, y);
+            pill(context, client, "CPS  L " + LEFT_CLICKS.size() + "  R " + RIGHT_CLICKS.size(), x, y);
             y += 18;
         }
         if (ClientFeatures.showPing) {
@@ -80,11 +81,12 @@ public final class ClientHud {
         long window = client.getWindow().getHandle();
         boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
         boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-        if (left && !leftWasDown) CLICKS.addLast(now);
-        if (right && !rightWasDown) CLICKS.addLast(now);
+        if (left && !leftWasDown) LEFT_CLICKS.addLast(now);
+        if (right && !rightWasDown) RIGHT_CLICKS.addLast(now);
         leftWasDown = left;
         rightWasDown = right;
-        while (!CLICKS.isEmpty() && now - CLICKS.peekFirst() > 1000L) CLICKS.removeFirst();
+        while (!LEFT_CLICKS.isEmpty() && now - LEFT_CLICKS.peekFirst() > 1000L) LEFT_CLICKS.removeFirst();
+        while (!RIGHT_CLICKS.isEmpty() && now - RIGHT_CLICKS.peekFirst() > 1000L) RIGHT_CLICKS.removeFirst();
     }
 
     private static void applyPerformanceProfile(MinecraftClient client) {
