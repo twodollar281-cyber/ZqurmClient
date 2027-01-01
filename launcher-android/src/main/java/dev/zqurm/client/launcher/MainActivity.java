@@ -134,19 +134,68 @@ public class MainActivity extends Activity {
     }
 
     private void chooseProfile() {
-        String[] choices={"Player","PvP","Survival","Create new profile"};
-        new AlertDialog.Builder(this).setTitle("Choose profile").setItems(choices,(d,which)->{
-            if(which==3) {
-                EditText input=new EditText(this); input.setSingleLine(true); input.setHint("Profile name");
-                new AlertDialog.Builder(this).setTitle("New profile").setView(input)
-                    .setNegativeButton("Cancel",null).setPositiveButton("Create",(dialog,w)->{
-                        String name=input.getText().toString().trim();
-                        if(!name.isEmpty()){ selectedProfile=name; saveProfile(); }
-                    }).show();
-            } else { selectedProfile=choices[which]; saveProfile(); }
-        }).show();
+        Set<String> stored = new HashSet<>(prefs.getStringSet("local_accounts", new HashSet<String>(Arrays.asList("Player"))));
+        stored.add(selectedProfile);
+        List<String> accounts = new ArrayList<>(stored);
+        Collections.sort(accounts, String.CASE_INSENSITIVE_ORDER);
+        String[] choices = new String[accounts.size() + 1];
+        for (int i = 0; i < accounts.size(); i++) choices[i] = accounts.get(i) + (accounts.get(i).equals(selectedProfile) ? "  ✓" : "");
+        choices[accounts.size()] = "+  Create local account";
+        new AlertDialog.Builder(this).setTitle("Local accounts").setItems(choices, (d, which) -> {
+            if (which == accounts.size()) {
+                createLocalAccount();
+            } else {
+                selectedProfile = accounts.get(which);
+                saveProfile();
+            }
+        }).setNeutralButton("Manage", (dialog, which) -> manageLocalAccounts()).show();
     }
-    private void saveProfile(){ prefs.edit().putString(KEY_PROFILE,selectedProfile).apply(); profileName.setText(selectedProfile); }
+
+    private void createLocalAccount() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("Username (3–16 characters)");
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
+        new AlertDialog.Builder(this).setTitle("Create local account").setMessage("This account is stored only on this device. No Microsoft sign-in is required.")
+            .setView(input).setNegativeButton("Cancel", null).setPositiveButton("Create", (dialog, which) -> {
+                String name = input.getText().toString().trim();
+                if (!name.matches("[A-Za-z0-9_]{3,16}")) {
+                    new AlertDialog.Builder(this).setTitle("Invalid username").setMessage("Use 3–16 letters, numbers or underscores.").setPositiveButton("OK", null).show();
+                    return;
+                }
+                Set<String> accounts = new HashSet<>(prefs.getStringSet("local_accounts", new HashSet<String>()));
+                accounts.add(name);
+                prefs.edit().putStringSet("local_accounts", accounts).apply();
+                selectedProfile = name;
+                saveProfile();
+            }).show();
+    }
+
+    private void manageLocalAccounts() {
+        Set<String> stored = new HashSet<>(prefs.getStringSet("local_accounts", new HashSet<String>(Arrays.asList("Player"))));
+        stored.add(selectedProfile);
+        List<String> accounts = new ArrayList<>(stored);
+        Collections.sort(accounts, String.CASE_INSENSITIVE_ORDER);
+        String[] choices = accounts.toArray(new String[0]);
+        new AlertDialog.Builder(this).setTitle("Remove local account")
+            .setItems(choices, (dialog, which) -> {
+                String name = accounts.get(which);
+                if (name.equals(selectedProfile)) {
+                    new AlertDialog.Builder(this).setMessage("You cannot remove the account currently selected. Select another account first.")
+                        .setPositiveButton("OK", null).show();
+                    return;
+                }
+                Set<String> updated = new HashSet<>(prefs.getStringSet("local_accounts", new HashSet<String>()));
+                updated.remove(name);
+                prefs.edit().putStringSet("local_accounts", updated).apply();
+            }).setNegativeButton("Close", null).show();
+    }
+    private void saveProfile(){
+        Set<String> accounts = new HashSet<>(prefs.getStringSet("local_accounts", new HashSet<String>()));
+        accounts.add(selectedProfile);
+        prefs.edit().putString(KEY_PROFILE,selectedProfile).putStringSet("local_accounts",accounts).apply();
+        profileName.setText(selectedProfile);
+    }
 
     private void animateBrand() {
         ValueAnimator animator=ValueAnimator.ofInt(0,1000); animator.setDuration(3200);
