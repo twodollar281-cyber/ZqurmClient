@@ -66,6 +66,67 @@ old_gate = "if(isLocalProfile || !isOnline) {"
 if old_gate not in downloader:
     raise SystemExit("Could not find local-profile download gate in MinecraftDownloader")
 downloader = downloader.replace(old_gate, "if(!isOnline) {", 1)
+
+# Publish real downloader counters to the ZqurmClient launcher screen.
+listener_block = """
+    public interface ProgressListener {
+        void onProgress(String stage, long downloadedBytes, long totalBytes,
+                        double speedMbPerSecond, long filesDone, long filesTotal, int percent);
+        void onFinished();
+    }
+    private static volatile ProgressListener sZqurmProgressListener;
+    private volatile String mZqurmStage = "Preparing Minecraft downloads";
+
+    public static void setProgressListener(ProgressListener listener) {
+        sZqurmProgressListener = listener;
+    }
+
+    private void notifyZqurmProgress(double speed, int percent) {
+        ProgressListener listener = sZqurmProgressListener;
+        if (listener == null) return;
+        long done = mProcessedFileCounter == null ? 0 : mProcessedFileCounter.get();
+        long totalFiles = mTotalFileCount;
+        long downloaded = mInternetUsageCounter == null ? 0 : mInternetUsageCounter.get();
+        listener.onProgress(mZqurmStage, downloaded, mTotalSize, speed,
+                done, totalFiles, Math.max(0, Math.min(100, percent)));
+    }
+"""
+marker = "    private static final double ONE_MEGABYTE = (1024d * 1024d);"
+if marker not in downloader:
+    raise SystemExit("MinecraftDownloader progress insertion point missing")
+downloader = downloader.replace(marker, marker + listener_block, 1)
+
+old_size = """        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
+                R.string.newdl_downloading_game_files_size, dlSizeMegabytes, dlTotalMegabytes, speed);
+"""
+new_size = old_size + """        mZqurmStage = "Downloading Minecraft libraries, assets and game files";
+        notifyZqurmProgress(speed, progress);
+"""
+if old_size not in downloader:
+    raise SystemExit("Size progress reporting method changed upstream")
+downloader = downloader.replace(old_size, new_size, 1)
+
+old_files = """        ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
+                R.string.newdl_downloading_game_files, dlFileCounter,
+                mTotalFileCount, speed);
+"""
+new_files = old_files + """        mZqurmStage = "Downloading Minecraft files";
+        notifyZqurmProgress(speed, progress);
+"""
+if old_files not in downloader:
+    raise SystemExit("File progress reporting method changed upstream")
+downloader = downloader.replace(old_files, new_files, 1)
+
+downloader = downloader.replace(
+    "ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_extracting_native_libraries, 0, totalCount);",
+    "ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_extracting_native_libraries, 0, totalCount);",
+    1)
+
+downloader = downloader.replace(
+    "ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);",
+    "ProgressLayout.clearProgress(ProgressLayout.DOWNLOAD_MINECRAFT);\n            ProgressListener zqurmListener = sZqurmProgressListener;\n            if (zqurmListener != null) zqurmListener.onFinished();",
+    1)
+
 downloader_path.write_text(downloader, encoding="utf-8")
 
 activity = '''
