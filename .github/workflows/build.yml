@@ -50,7 +50,7 @@ jobs:
           if-no-files-found: error
 
       - name: Build Fabric in-game integration prototype
-        run: gradle build --no-daemon
+        run: gradle :remapJar --no-daemon
 
       - name: Upload Fabric integration prototype
         uses: actions/upload-artifact@v4
