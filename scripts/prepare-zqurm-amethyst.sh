@@ -135,6 +135,7 @@ activity = '''
             android:exported="false"
             android:label="@string/app_short_name"
             android:launchMode="singleTop"
+            android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustResize" />
 '''
 if 'android:name="dev.zqurm.client.launcher.ZqurmHomeActivity"' not in manifest:
