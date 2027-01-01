@@ -27,8 +27,8 @@ public final class ClientClickScreen extends Screen {
 
         int tabWidth = (panelWidth - 48) / 3;
         int tabX = left + 16;
-        addTab("HUD", tabX, top + 56, tabWidth);
-        addTab("PvP", tabX + tabWidth + 8, top + 56, tabWidth);
+        addTab("HUD", tabX, top + 62, tabWidth);
+        addTab("PvP", tabX + tabWidth + 8, top + 62, tabWidth);
         addTab("Survival", tabX + (tabWidth + 8) * 2, top + 62, tabWidth);
 
         if ("HUD".equals(category)) {
@@ -113,8 +113,9 @@ public final class ClientClickScreen extends Screen {
             drawCard(context, "Ping Display", "Connection latency in milliseconds", ClientFeatures.showPing, x, y + 40, w);
             context.drawTextWithShadow(textRenderer, "Fair-play tools • no anti-cheat bypass", x + 10, y + 88, MUTED);
         } else {
-            drawCard(context, "Performance Profile", "Temporarily caps FPS at 120 and view distance at 8", ClientFeatures.performanceMode, x, y, w);
-            context.drawTextWithShadow(textRenderer, "Your previous settings are restored when disabled.", x + 10, y + 42, MUTED);
+            drawCard(context, "Performance Profile", "120 FPS cap • view 8 • simulation 5", ClientFeatures.performanceMode, x, y, w);
+            context.drawTextWithShadow(textRenderer, "Minimal particles • clouds off • entity range 75%", x + 10, y + 42, MUTED);
+            context.drawTextWithShadow(textRenderer, "Original graphics settings are restored when disabled.", x + 10, y + 56, MUTED);
         }
         context.drawTextWithShadow(textRenderer, "RIGHT SHIFT  •  CLOSE", left + 18, top + panelHeight - 17, MUTED);
         super.render(context, mouseX, mouseY, delta);
