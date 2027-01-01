@@ -1,4 +1,4 @@
-name: Build ZqurmClient integration prototype
+name: Build ZqurmClient
 
 on:
   push:
@@ -28,10 +28,26 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build current Fabric integration prototype
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build Android launcher APK
+        run: gradle :launcher-android:assembleDebug --no-daemon
+
+      - name: Upload Android launcher APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zqurmclient-android-launcher-debug
+          path: launcher-android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Build Fabric in-game integration prototype
         run: gradle build --no-daemon
 
-      - name: Upload integration prototype JAR
+      - name: Upload Fabric integration prototype
         uses: actions/upload-artifact@v4
         with:
           name: zqurmclient-fabric-prototype-1.20.1
