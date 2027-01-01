@@ -6,15 +6,25 @@ This module is the native Android launcher shell for ZqurmClient.
 - Branded dark-blue launcher home and animated ZQURM mark.
 - Local profiles: create, select and remove profiles, with profile initials/avatar colour.
 - Each local profile stores its own selected Minecraft version.
-- Searchable release selector populated from Mojang's official version manifest when online.
-- Offline fallback list for common historic releases.
-- The launcher does not claim a version is playable until the runtime and required version files are installed.
+- Searchable release selector populated from Mojang's official version manifest.
+- Version installer downloads the selected version's official metadata JSON and client JAR.
+- Metadata and client JAR are checked against Mojang-provided SHA-1 values; client JAR size is checked too.
+- Downloads use temporary files and only move into the installed version folder after verification.
+- Files are stored in the app-private directory under `files/minecraft/versions/<version>/`.
 
-## Version support
-The selector reads Mojang's public version manifest and includes every entry whose type is `release`, rather than maintaining a short hard-coded list. The search field keeps the long catalogue manageable. Snapshots and experimental versions are intentionally excluded from this release-only selector for now.
+## Version support status
+The selector reads Mojang's public version manifest and includes entries whose type is `release`. The installer resolves the selected release's official metadata and client download URLs from that manifest. The first installer milestone currently downloads the version JSON and client JAR only.
+
+**A downloaded client JAR is not a complete Minecraft installation.** Runtime dependencies/libraries, asset index and asset objects, compatible Java runtime, Android graphics/input backend and launch orchestration are not yet integrated. The Play button therefore remains intentionally disabled from pretending the game is ready.
 
 ## Account roadmap
 The first release uses local/offline identity only. A local profile is not Microsoft authentication and is not proof of Minecraft ownership. Ely.by can be added later as a separate provider. Local profiles must not impersonate authenticated users or access servers that require verified accounts.
 
-## Not implemented yet
-The Play action does not start Minecraft yet. Version metadata selection is implemented, but downloading game libraries/assets, compatible Java runtime management, graphics/input integration and process launching remain later engineering stages. This is still a launcher prototype, not a playable Minecraft launcher.
+## Build
+Build the Android launcher UI with:
+
+```bash
+gradle :launcher-android:assembleDebug
+```
+
+When GitHub Actions succeeds, the debug APK is uploaded as the `zqurmclient-android-launcher-debug` artifact. The Fabric integration prototype is built separately.
