@@ -6,9 +6,10 @@ APP="runtime/amethyst/app_pojavlauncher"
 APP_BUILD="$APP/build.gradle"
 MANIFEST="$APP/src/main/AndroidManifest.xml"
 STORAGE_ACTIVITY="$APP/src/main/java/net/kdt/pojavlaunch/TestStorageActivity.java"
+MINECRAFT_DOWNLOADER="$APP/src/main/java/net/kdt/pojavlaunch/tasks/MinecraftDownloader.java"
 HOME_ACTIVITY="$APP/src/main/java/dev/zqurm/client/launcher/ZqurmHomeActivity.java"
 
-if [[ ! -f "$APP_BUILD" || ! -f "$MANIFEST" || ! -f "$STORAGE_ACTIVITY" ]]; then
+if [[ ! -f "$APP_BUILD" || ! -f "$MANIFEST" || ! -f "$STORAGE_ACTIVITY" || ! -f "$MINECRAFT_DOWNLOADER" ]]; then
   echo "Pinned Amethyst source is missing. Run git submodule update --init --recursive." >&2
   exit 1
 fi
@@ -41,10 +42,10 @@ PY
 mkdir -p "$(dirname "$HOME_ACTIVITY")"
 cp "$ROOT/runtime/zqurm/ZqurmHomeActivity.java" "$HOME_ACTIVITY"
 
-python3 - "$MANIFEST" "$STORAGE_ACTIVITY" <<'PY'
+python3 - "$MANIFEST" "$STORAGE_ACTIVITY" "$MINECRAFT_DOWNLOADER" <<'PY'
 from pathlib import Path
 import re, sys
-manifest_path, storage_path = map(Path, sys.argv[1:])
+manifest_path, storage_path, downloader_path = map(Path, sys.argv[1:])
 manifest = manifest_path.read_text(encoding="utf-8")
 storage = storage_path.read_text(encoding="utf-8")
 
@@ -57,6 +58,15 @@ storage_new, count = re.subn(
 if count != 1:
     raise SystemExit("Could not locate the upstream storage bootstrap hand-off")
 storage_path.write_text(storage_new, encoding="utf-8")
+
+# Official Mojang release metadata, client JARs and assets are public downloads.
+# Local identities remain offline-only, but do not block these downloads.
+downloader = downloader_path.read_text(encoding="utf-8")
+old_gate = "if(isLocalProfile || !isOnline) {"
+if old_gate not in downloader:
+    raise SystemExit("Could not find local-profile download gate in MinecraftDownloader")
+downloader = downloader.replace(old_gate, "if(!isOnline) {", 1)
+downloader_path.write_text(downloader, encoding="utf-8")
 
 activity = '''
         <activity
