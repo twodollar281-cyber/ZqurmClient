@@ -39,13 +39,13 @@ jobs:
       - name: Install Android 35 platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build Android launcher APK
+      - name: Build ZqurmClient launcher UI prototype APK
         run: gradle :launcher-android:assembleDebug --no-daemon
 
       - name: Upload Android launcher APK
         uses: actions/upload-artifact@v4
         with:
-          name: zqurmclient-android-launcher-debug
+          name: zqurmclient-launcher-ui-prototype-debug
           path: launcher-android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
