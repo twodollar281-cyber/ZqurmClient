@@ -35,7 +35,7 @@ for old, new in replacements.items():
     if old not in text:
         raise SystemExit(f"Expected upstream integration entry was not found: {old}")
     text = text.replace(old, new, 1)
-text = text.replace('compileSdk = 37', 'compileSdk = 36', 1)
+text = text.replace('compileSdk = 37', '''compileSdk {\n        version = release(36) {\n            minorApiLevel = 1\n        }\n    }''', 1)
 path.write_text(text, encoding="utf-8")
 PY
 
