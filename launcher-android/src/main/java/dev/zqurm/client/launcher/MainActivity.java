@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         TextView install=text("↓    INSTALL SELECTED VERSION",14,0xFFB8D9FF,true);
         install.setGravity(Gravity.CENTER); install.setBackground(shape(0xFF16345A,0xFF315B88,14));
         LinearLayout.LayoutParams installLp=lp(-1,52); installLp.topMargin=dp(12); root.addView(install,installLp);
-        installStatus=text("Downloads official version metadata and client JAR.",10,0xFF7894B8,false);
+        installStatus=text("Downloads verified client, libraries and game assets.",10,0xFF7894B8,false);
         installStatus.setPadding(dp(4),dp(9),dp(4),0); root.addView(installStatus);
         install.setOnClickListener(v->installSelectedVersion(install));
 
