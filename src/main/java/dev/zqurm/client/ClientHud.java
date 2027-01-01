@@ -7,13 +7,25 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayDeque;
+import java.util.Iterator;
+
 public final class ClientHud {
+    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
+    private static boolean leftWasDown;
+    private static boolean rightWasDown;
+    private static Integer previousFpsLimit;
+    private static Integer previousViewDistance;
+    private static boolean performanceApplied;
+
     private ClientHud() {}
     public static void register() { HudRenderCallback.EVENT.register(ClientHud::render); }
 
     private static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) return;
+        applyPerformanceProfile(client);
+        updateClickCounter(client);
         int x = 8, y = 8;
         if (ClientFeatures.showFps) {
             pill(context, client, "FPS  " + client.getCurrentFps(), x, y);
@@ -22,6 +34,17 @@ public final class ClientHud {
         if (ClientFeatures.showCoordinates) {
             BlockPos pos = client.player.getBlockPos();
             pill(context, client, "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ(), x, y);
+            y += 18;
+        }
+        if (ClientFeatures.showCps) {
+            pill(context, client, "CPS  " + CLICKS.size(), x, y);
+            y += 18;
+        }
+        if (ClientFeatures.showPing) {
+            int ping = client.getNetworkHandler() == null ? -1
+                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid()) == null ? -1
+                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid()).getLatency();
+            pill(context, client, "PING  " + (ping < 0 ? "—" : ping + " ms"), x, y);
             y += 18;
         }
         if (ClientFeatures.showArmorStatus) {
@@ -44,6 +67,32 @@ public final class ClientHud {
             keyBox(context, client, "S", x + 25, y + 23, s);
             keyBox(context, client, "D", x + 50, y + 23, d);
             keyBox(context, client, "JUMP", x + 78, y + 23, jump);
+        }
+    }
+
+    private static void updateClickCounter(MinecraftClient client) {
+        long now = System.currentTimeMillis();
+        long window = client.getWindow().getHandle();
+        boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        if (left && !leftWasDown) CLICKS.addLast(now);
+        if (right && !rightWasDown) CLICKS.addLast(now);
+        leftWasDown = left;
+        rightWasDown = right;
+        while (!CLICKS.isEmpty() && now - CLICKS.peekFirst() > 1000L) CLICKS.removeFirst();
+    }
+
+    private static void applyPerformanceProfile(MinecraftClient client) {
+        if (ClientFeatures.performanceMode && !performanceApplied) {
+            previousFpsLimit = client.options.getMaxFps().getValue();
+            previousViewDistance = client.options.getViewDistance().getValue();
+            client.options.getMaxFps().setValue(120);
+            client.options.getViewDistance().setValue(Math.min(8, previousViewDistance));
+            performanceApplied = true;
+        } else if (!ClientFeatures.performanceMode && performanceApplied) {
+            if (previousFpsLimit != null) client.options.getMaxFps().setValue(previousFpsLimit);
+            if (previousViewDistance != null) client.options.getViewDistance().setValue(previousViewDistance);
+            performanceApplied = false;
         }
     }
 
