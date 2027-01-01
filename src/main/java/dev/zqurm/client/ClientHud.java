@@ -4,11 +4,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.client.option.CloudRenderMode;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
-import java.util.Iterator;
 
 public final class ClientHud {
     private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
@@ -16,6 +17,10 @@ public final class ClientHud {
     private static boolean rightWasDown;
     private static Integer previousFpsLimit;
     private static Integer previousViewDistance;
+    private static Integer previousSimulationDistance;
+    private static Double previousEntityDistance;
+    private static CloudRenderMode previousCloudMode;
+    private static ParticlesMode previousParticlesMode;
     private static boolean performanceApplied;
 
     private ClientHud() {}
@@ -86,13 +91,28 @@ public final class ClientHud {
         if (ClientFeatures.performanceMode && !performanceApplied) {
             previousFpsLimit = client.options.getMaxFps().getValue();
             previousViewDistance = client.options.getViewDistance().getValue();
+            previousSimulationDistance = client.options.getSimulationDistance().getValue();
+            previousEntityDistance = client.options.getEntityDistanceScaling().getValue();
+            previousCloudMode = client.options.getCloudRenderMode().getValue();
+            previousParticlesMode = client.options.getParticles().getValue();
+
             client.options.getMaxFps().setValue(120);
             client.options.getViewDistance().setValue(Math.min(8, previousViewDistance));
+            client.options.getSimulationDistance().setValue(Math.min(5, previousSimulationDistance));
+            client.options.getEntityDistanceScaling().setValue(Math.min(0.75D, previousEntityDistance));
+            client.options.getCloudRenderMode().setValue(CloudRenderMode.OFF);
+            client.options.getParticles().setValue(ParticlesMode.MINIMAL);
             performanceApplied = true;
+            client.options.write();
         } else if (!ClientFeatures.performanceMode && performanceApplied) {
             if (previousFpsLimit != null) client.options.getMaxFps().setValue(previousFpsLimit);
             if (previousViewDistance != null) client.options.getViewDistance().setValue(previousViewDistance);
+            if (previousSimulationDistance != null) client.options.getSimulationDistance().setValue(previousSimulationDistance);
+            if (previousEntityDistance != null) client.options.getEntityDistanceScaling().setValue(previousEntityDistance);
+            if (previousCloudMode != null) client.options.getCloudRenderMode().setValue(previousCloudMode);
+            if (previousParticlesMode != null) client.options.getParticles().setValue(previousParticlesMode);
             performanceApplied = false;
+            client.options.write();
         }
     }
 
