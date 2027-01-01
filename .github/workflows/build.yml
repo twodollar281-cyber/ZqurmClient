@@ -85,7 +85,7 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           export PATH="$(dirname "$SDKMANAGER"):$PATH"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
 
       - name: Download supported Android Java runtime
         uses: dawidd6/action-download-artifact@v9
