@@ -25,7 +25,7 @@ The next engineering stage is to separate the product into:
 
 Android support is a first-class goal, but running Minecraft Java on Android requires a compatible runtime, graphics translation and input integration. A launcher must not redistribute Mojang/Microsoft game assets or bypass account authentication. Users must supply a legitimate game entitlement and authenticate through the supported account flow. The project will not implement anti-cheat bypass or stealth features.
 
-## Current prototype build
+## Android launcher prototype\n\nThe `launcher-android/` module now contains the first native Android launcher shell: original ZQURM mark, animated highlight, local profile selection, version selector and a Play button that clearly reports that runtime integration is not ready yet. Build it with `gradle :launcher-android:assembleDebug`. The resulting debug APK is expected under `launcher-android/build/outputs/apk/debug/` when CI succeeds.\n\n## Current prototype build
 
 The current prototype targets Minecraft 1.20.1, Fabric Loader and Java 17. Its Gradle build produces a mod JAR. This is a temporary client-layer development target, not the final product packaging.
 
