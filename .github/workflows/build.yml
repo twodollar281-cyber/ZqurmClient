@@ -58,3 +58,57 @@ jobs:
           name: zqurmclient-fabric-prototype-1.20.1
           path: build/libs/*.jar
           if-no-files-found: error
+
+  android-runtime:
+    name: Build integrated Android game runtime
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout ZqurmClient and pinned runtime sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 21 for Android runtime toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK 37 and NDK
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "ndk;27.3.13750724"
+
+      - name: Download supported Android Java runtime
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: runtime/amethyst/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Set up Amethyst Gradle toolchain
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+
+      - name: Apply ZqurmClient app branding and generate language list
+        run: |
+          bash scripts/prepare-zqurm-amethyst.sh
+          bash runtime/amethyst/scripts/languagelist_updater.sh
+
+      - name: Build ZqurmClient Android runtime APK
+        run: |
+          gradle -p runtime/amethyst :app_pojavlauncher:assembleDebug --no-daemon
+
+      - name: Upload integrated Android runtime APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zqurmclient-android-runtime-debug
+          path: runtime/amethyst/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
