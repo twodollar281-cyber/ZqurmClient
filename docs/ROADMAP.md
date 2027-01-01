@@ -26,7 +26,7 @@
 - [ ] Connect launcher settings to the in-game client layer.
 - [ ] Unified theme and in-game client menu.
 - [ ] Configurable HUD and keybind system.
-- [ ] PvP and Survival quality-of-life features.
+- [x] FPS and coordinate HUD modules with persistent settings.\n- [x] Armor durability HUD and keystroke display.\n- [x] CPS and ping indicators with independent toggles.\n- [x] Reversible performance profile (120 FPS cap and view distance up to 8; restores previous values when disabled).\n- [ ] Expand PvP and Survival quality-of-life features and validate touch controls on Android.
 
 ## Phase 4 — Quality and release
 - [ ] Automated tests and CI for each module.
