@@ -6,4 +6,7 @@ public final class ClientFeatures {
     public static boolean showCoordinates = true;
     public static boolean showArmorStatus = true;
     public static boolean showKeystrokes = true;
+    public static boolean showCps = true;
+    public static boolean showPing = true;
+    public static boolean performanceMode = false;
 }
