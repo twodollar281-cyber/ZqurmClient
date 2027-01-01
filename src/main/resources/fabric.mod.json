@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "zqurmclient",
+  "version": "${version}",
+  "name": "Zqurm Client",
+  "description": "A modular Minecraft Java client with PvP and Survival quality-of-life features.",
+  "authors": ["Zqurm Client"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.zqurm.client.ZqurmClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
