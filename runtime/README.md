@@ -7,40 +7,56 @@ The Android game runtime is pinned as the `runtime/amethyst` Git submodule.
 - Upstream branch at pin time: `v3_openjdk`
 - License: GNU LGPL-3.0 (preserve upstream notices and source availability)
 
-## Why this runtime
+## Unified launcher integration
 
-The previous lightweight installer could download a Minecraft client JAR, generic
-libraries and assets, but it did not provide the Android Java runtime, native
-libraries, LWJGL/GLFW bridge, renderer integration, touch/gamepad input or game
-service lifecycle. A Play-button callback cannot replace those systems.
+The preparation script now applies ZqurmClient's own Android launcher activity
+inside the Amethyst application module:
 
-Amethyst supplies this complete Android-specific runtime stack. It is included as
-source in the ZqurmClient repository; the build does not hand off to a separately
-installed launcher app.
+- The original storage bootstrap remains the app's launcher entry point.
+- After storage setup and bundled runtime extraction, it opens
+  `dev.zqurm.client.launcher.ZqurmHomeActivity`.
+- The Zqurm home screen subclasses the upstream runtime's LauncherActivity,
+  retaining its game download, Java runtime setup, native extraction,
+  rendering activity, game service and launch lifecycle.
+- The Zqurm PLAY button calls the upstream in-process launch pipeline. It does
+  not start an external launcher app.
+- A local/offline player profile is created in the runtime's native account
+  store and mapped to a real Minecraft launcher profile.
+- Vanilla release metadata, client JARs, libraries and assets are public Mojang
+  downloads. The build patch permits those downloads for local profiles while
+  preserving offline identity semantics. Local profiles do not authenticate
+  online-mode multiplayer servers.
+
+The previous lightweight `launcher-android` module remains a prototype and is
+not the APK to install for this integrated runtime.
 
 ## Build
 
-Initialize the pinned source and all nested source dependencies:
+Initialize the pinned source and nested dependencies:
 
 ```sh
 git submodule update --init --recursive
 bash scripts/prepare-zqurm-amethyst.sh
 bash runtime/amethyst/scripts/languagelist_updater.sh
-./runtime/amethyst/gradlew -p runtime/amethyst :app_pojavlauncher:assembleDebug
+gradle -p runtime/amethyst :app_pojavlauncher:assembleDebug --no-daemon
 ```
 
-The GitHub Actions workflow builds this runtime baseline independently from the
-existing launcher prototype.
+GitHub Actions publishes the integrated artifact as
+`zqurmclient-standalone-android-debug`.
 
-## Integration status
+## Validation status
 
-This first migration step pins and builds the real Android runtime inside the
-ZqurmClient source tree and applies ZqurmClient app branding. The upstream
-launcher screens and account/version model are still present at this stage.
-The next integration step is to replace those screens with ZqurmClient's own
-launcher UI and map its selected profile/version to Amethyst's launch model.
-Do not describe the old lightweight installer or the current UI prototype as
-a playable Minecraft runtime until an end-to-end device launch has been tested.
+A successful APK build proves compilation and packaging only. It does not prove
+that the game boots on every device. Final acceptance requires installing the
+artifact on a physical Android device, selecting a release, downloading its
+official files, launching into a world, and testing touch controls, rendering,
+audio, pause/resume and crash recovery. Do not claim device-tested gameplay
+until that has been done.
 
-The Minecraft game files are not redistributed. Users must use legitimate game
-files/accounts where required by the selected server or Minecraft edition.
+## Licensing and game files
+
+Amethyst is licensed under GNU LGPL-3.0. Preserve copyright notices, source
+availability and applicable relinking/modification obligations. Minecraft game
+files are not redistributed; they are downloaded from Mojang's official
+endpoints. Local launcher profiles are not Microsoft authentication and must
+not bypass online-mode or server authentication.
