@@ -4,30 +4,38 @@
 
 ## Product vision
 
-- A dedicated launcher that starts a locally installed/downloaded Minecraft Java version.
-- A custom client home, profile management, settings and server list.
-- A polished in-game client interface and configurable HUD.
-- PvP and Survival quality-of-life features.
-- Performance profiles and Android-oriented input/UI support.
-- Modular architecture so game integration can evolve without coupling the launcher UI to Minecraft internals.
+- A dedicated Android launcher with its own branded client experience.
+- Local profiles first; Ely.by authentication is planned as a later provider.
+- Searchable Minecraft Java release catalogue sourced from Mojang's official version manifest.
+- Per-profile version preferences, custom launcher home and in-game client interface.
+- PvP and Survival quality-of-life features, performance profiles and Android-oriented input/UI support.
 
-## Important current status
+## Current status
 
-This repository currently contains an **early Fabric 1.20.1 integration prototype** (Java 17). It is useful for experimenting with in-game HUD and client-side features, but it is **not yet the independent launcher/client promised by the product vision**. The current CI artifact is a Fabric JAR, not an Android APK or a standalone launcher.
+The repository contains an Android launcher UI prototype and an early Fabric 1.20.1 in-game integration prototype. The Android app now supports local profile creation, selection and removal, profile-specific version choices, and a searchable list of official Minecraft release versions. It does not yet install or launch Minecraft.
 
-The next engineering stage is to separate the product into:
-1. **Launcher** — standalone application UI, profiles, version selection and launch orchestration.
-2. **Runtime integration** — starts a Minecraft installation using a compatible Java runtime and graphics/input backend.
+The Fabric code remains an integration prototype, not the independent client itself. Android runtime, graphics/input integration, version file downloads and legitimate account authentication are still required before gameplay can start.
+
+## Architecture
+
+1. **Launcher** — standalone app UI, local profiles, version catalogue and launch orchestration.
+2. **Runtime integration** — compatible Java runtime and graphics/input backend.
 3. **Client layer** — in-game UI, HUD and permitted client-side features.
-4. **Shared core** — settings, profile model, theme, diagnostics and update metadata.
+4. **Shared core** — settings, profile model, theme and diagnostics.
 
 ## Platform and account requirements
 
-Android support is a first-class goal, but running Minecraft Java on Android requires a compatible runtime, graphics translation and input integration. A launcher must not redistribute Mojang/Microsoft game assets or bypass account authentication. Users must supply a legitimate game entitlement and authenticate through the supported account flow. The project will not implement anti-cheat bypass or stealth features.
+Android is a first-class target. The launcher must not redistribute Mojang/Microsoft game assets or bypass account authentication. Local profiles are launcher identities only and do not prove Minecraft ownership. Ely.by support may be added later as a separate authentication provider. The project will not implement anti-cheat bypass or stealth features.
 
-## Android launcher prototype\n\nThe `launcher-android/` module now contains the first native Android launcher shell: an original ZQURM geometric mark, animated brand highlight, local profile selection/creation, a version selector and a Play button that clearly reports that runtime integration is not ready yet. The in-game ClickGUI also displays the ZQURM monogram with a subtle animated accent. Build it with `gradle :launcher-android:assembleDebug`. The resulting debug APK is expected under `launcher-android/build/outputs/apk/debug/` when CI succeeds.\n\n## Current prototype build
+## Build
 
-The current prototype targets Minecraft 1.20.1, Fabric Loader and Java 17. Its Gradle build produces a mod JAR. This is a temporary client-layer development target, not the final product packaging.
+Build the Android launcher UI with:
+
+```bash
+gradle :launcher-android:assembleDebug
+```
+
+When GitHub Actions succeeds, the debug APK is uploaded as the `zqurmclient-android-launcher-debug` artifact. The Fabric integration prototype is built separately.
 
 ## Roadmap
 
