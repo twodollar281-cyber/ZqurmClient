@@ -2,31 +2,35 @@
 
 ## Goal
 
-The ZqurmClient Play action must start Minecraft Java Edition inside the ZqurmClient app. It must not silently hand off to another installed launcher.
+The ZqurmClient Play action must start Minecraft Java Edition inside the ZqurmClient app. It must not hand off to a separately installed launcher.
 
-## Runtime research
+## Root cause
 
-The Android Java Edition runtime is not provided by a client JAR. A working implementation needs an Android-capable JVM, architecture-specific native libraries, an OpenGL/window bridge, audio, input handling, game process lifecycle and Minecraft argument/classpath assembly.
+A Minecraft client JAR plus its generic libraries and assets is not an Android game runtime. A playable Android build also needs a compatible JVM, architecture-specific native libraries, LWJGL/GLFW, graphics and audio bridges, input handling, and a managed game process/activity lifecycle.
 
-The former PojavLauncher Android project states that it has been discontinued and identifies Amethyst-Android as its successor:
-- https://github.com/PojavLauncherTeam/PojavLauncher
-- https://github.com/AngelAuraMC/Amethyst-Android
+The Amethyst Android project documents this complete mobile runtime stack, including OpenJDK ports, OpenGL, OpenAL, Minecraft-version support and touch/gamepad input. Its build requires recursive source checkout and a dedicated Android build toolchain. See the upstream build instructions and feature status:
+- https://github.com/AngelAuraMC/Amethyst-Android/tree/v3_openjdk
 
-Amethyst is based on PojavLauncher and includes Android JRE, LWJGL/GLFW, rendering and touch-input integration. Its source is licensed LGPL-3.0. Its current Android implementation is a full application with its own Application class, activities, services, resources and native components; it is not a small Maven runtime dependency and cannot safely be treated as a drop-in Java library.
+## Architecture change implemented
 
-## Integration approach
+The Android runtime is now pinned as the `runtime/amethyst` Git submodule at:
 
-1. Bring the Amethyst runtime source and required submodules into a dedicated, version-pinned vendor/runtime area, preserving upstream license and notices.
-2. Separate the engine/runtime layer from Amethyst's launcher presentation and account/profile UI.
-3. Adapt ZqurmClient's installed version directory and profile model to the engine's version metadata, classpath, asset and game-directory expectations.
-4. Add a ZqurmClient-owned launch coordinator that checks files, runtime architecture, selected renderer, authentication state and device storage before launch.
-5. Start the embedded game activity/service from ZqurmClient's Play action and return logs/crash details to ZqurmClient.
-6. Validate the complete build and actual gameplay on a physical Android device before marking Play as working.
+`b0c24f8b7646aeda6dba23bdbb1c71d778ef904f`
 
-## Current status
+The source and nested source dependencies are checked out recursively by GitHub Actions. The runtime build uses its own Gradle 9.6.1 / JDK 21 toolchain and Android SDK 37 / NDK 27.3. The build preparation script changes the app package ID and app label to ZqurmClient while preserving the upstream Java namespace and license notices.
 
-This is an integration plan, not a claim that the runtime is already embedded. The current ZqurmClient installer downloads version metadata, client JAR, generic library artifacts and asset objects. It does not yet contain the Amethyst runtime, native libraries or launch coordinator. The Play button must not claim to launch Minecraft until those components are present and tested.
+This is a same-APK source integration path: it does not require the user to install Amethyst separately. The old `launcher-android` module remains a UI prototype while the runtime baseline is built from the pinned Android runtime source.
 
-## Licensing and authentication
+## Remaining integration work
 
-Any incorporated Amethyst/PojavLauncher code must retain LGPL-3.0 notices and comply with source, modification and relinking obligations. Minecraft game assets must be obtained by the user from Mojang's official endpoints. Local launcher profiles must not impersonate authenticated Minecraft accounts or bypass online-mode authentication.
+1. Replace Amethyst's launcher presentation with ZqurmClient's own profile/version interface.
+2. Bridge ZqurmClient's selected local profile and installed version into Amethyst's account/profile model without misrepresenting local identity as authenticated.
+3. Route the ZqurmClient Play action through the runtime launch pipeline, including download/verification, Java runtime selection, native setup, renderer selection and game service startup.
+4. Surface game logs and crash reports inside ZqurmClient.
+5. Validate an end-to-end launch and actual gameplay on a physical Android device, including POCO M6 Pro-class hardware.
+
+The runtime source is now in the repository and has a dedicated CI build path, but this does **not** yet mean the custom ZqurmClient UI's Play button launches the game. The Amethyst launcher screens and account/version model remain upstream at this stage. Do not mark gameplay as working until the integrated UI-to-game launch is implemented and device-tested.
+
+## Licensing, game files and authentication
+
+Amethyst is licensed under GNU LGPL-3.0. Preserve copyright notices, source availability and applicable relinking/modification obligations. Minecraft game files are not redistributed; users obtain required game files from Mojang's official endpoints. Local launcher profiles are not Microsoft authentication and must not bypass online-mode or server authentication.
