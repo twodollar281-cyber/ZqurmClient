@@ -103,7 +103,7 @@ jobs:
           validate-wrappers: false
           gradle-version: '9.6.1'
 
-      - name: Apply ZqurmClient app branding and generate language list
+      - name: Apply ZqurmClient UI and runtime integration
         run: |
           bash scripts/prepare-zqurm-amethyst.sh
           bash runtime/amethyst/scripts/languagelist_updater.sh
@@ -112,9 +112,9 @@ jobs:
         run: |
           gradle -p runtime/amethyst :app_pojavlauncher:assembleDebug --no-daemon
 
-      - name: Upload integrated Android runtime APK
+      - name: Upload standalone ZqurmClient Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: zqurmclient-android-runtime-debug
+          name: zqurmclient-standalone-android-debug
           path: runtime/amethyst/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
