@@ -20,30 +20,30 @@ public final class ClientClickScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        panelWidth = Math.min(520, Math.max(280, width - 24));
-        panelHeight = Math.min(330, Math.max(270, height - 20));
+        panelWidth = Math.min(450, Math.max(280, width - 32));
+        panelHeight = Math.min(286, Math.max(250, height - 24));
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
 
         int tabWidth = (panelWidth - 48) / 3;
         int tabX = left + 16;
-        addTab("HUD", tabX, top + 62, tabWidth);
-        addTab("PvP", tabX + tabWidth + 8, top + 62, tabWidth);
+        addTab("HUD", tabX, top + 56, tabWidth);
+        addTab("PvP", tabX + tabWidth + 8, top + 56, tabWidth);
         addTab("Survival", tabX + (tabWidth + 8) * 2, top + 62, tabWidth);
 
         if ("HUD".equals(category)) {
-            int y = top + 101;
+            int y = top + 88;
             int w = panelWidth - 36;
             addToggle("FPS Counter", ClientFeatures.showFps, left + 18, y, w, v -> {
                 ClientFeatures.showFps = v; ClientConfig.save();
             });
-            addToggle("Coordinates", ClientFeatures.showCoordinates, left + 18, y + 53, w, v -> {
+            addToggle("Coordinates", ClientFeatures.showCoordinates, left + 18, y + 40, w, v -> {
                 ClientFeatures.showCoordinates = v; ClientConfig.save();
             });
-            addToggle("Armor Status", ClientFeatures.showArmorStatus, left + 18, y + 106, w, v -> {
+            addToggle("Armor Status", ClientFeatures.showArmorStatus, left + 18, y + 80, w, v -> {
                 ClientFeatures.showArmorStatus = v; ClientConfig.save();
             });
-            addToggle("Keystrokes", ClientFeatures.showKeystrokes, left + 18, y + 159, w, v -> {
+            addToggle("Keystrokes", ClientFeatures.showKeystrokes, left + 18, y + 120, w, v -> {
                 ClientFeatures.showKeystrokes = v; ClientConfig.save();
             });
         }
@@ -53,7 +53,7 @@ public final class ClientClickScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal(name), b -> {
             category = name;
             init();
-        }).dimensions(x, y, w, 25).build());
+        }).dimensions(x, y, w, 21).build());
     }
 
     private void addToggle(String name, boolean enabled, int x, int y, int w,
@@ -61,7 +61,7 @@ public final class ClientClickScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal(enabled ? "ON" : "OFF"), b -> {
             setter.accept(!enabled);
             init();
-        }).dimensions(x + w - 58, y + 9, 46, 24).build());
+        }).dimensions(x + w - 48, y + 7, 36, 18).build());
     }
 
     @Override
@@ -87,12 +87,12 @@ public final class ClientClickScreen extends Screen {
         drawTab(context, "PvP", tabX + tabWidth + 8, top + 62, tabWidth);
         drawTab(context, "Survival", tabX + (tabWidth + 8) * 2, top + 62, tabWidth);
 
-        int x = left + 18, y = top + 101, w = panelWidth - 36;
+        int x = left + 18, y = top + 88, w = panelWidth - 36;
         if ("HUD".equals(category)) {
             drawCard(context, "FPS Counter", "Live frame-rate monitor", ClientFeatures.showFps, x, y, w);
-            drawCard(context, "Coordinates", "Current world position (XYZ)", ClientFeatures.showCoordinates, x, y + 53, w);
-            drawCard(context, "Armor Status", "Equipped armor and remaining durability", ClientFeatures.showArmorStatus, x, y + 106, w);
-            drawCard(context, "Keystrokes", "Live WASD and jump input display", ClientFeatures.showKeystrokes, x, y + 159, w);
+            drawCard(context, "Coordinates", "Current world position (XYZ)", ClientFeatures.showCoordinates, x, y + 40, w);
+            drawCard(context, "Armor Status", "Equipped armor and remaining durability", ClientFeatures.showArmorStatus, x, y + 80, w);
+            drawCard(context, "Keystrokes", "Live WASD and jump input display", ClientFeatures.showKeystrokes, x, y + 120, w);
         } else if ("PvP".equals(category)) {
             drawCard(context, "PvP toolkit", "CPS and combat information are the next milestone", false, x, y, w);
             context.drawTextWithShadow(textRenderer, "No anti-cheat bypass or stealth modules.", x + 10, y + 42, MUTED);
@@ -106,15 +106,15 @@ public final class ClientClickScreen extends Screen {
 
     private void drawTab(DrawContext c, String name, int x, int y, int w) {
         boolean selected = category.equals(name);
-        c.fill(x, y, x + w, y + 25, selected ? 0xFF244D78 : 0xFF1D2D43);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal(name), x + w / 2, y + 8, selected ? WHITE : MUTED);
+        c.fill(x, y, x + w, y + 21, selected ? 0xFF244D78 : 0xFF1D2D43);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal(name), x + w / 2, y + 6, selected ? WHITE : MUTED);
     }
 
     private void drawCard(DrawContext c, String name, String desc, boolean on, int x, int y, int w) {
-        c.fill(x, y, x + w, y + 45, CARD);
-        c.fill(x, y, x + 3, y + 45, on ? ACCENT : 0xFF40516A);
-        c.drawTextWithShadow(textRenderer, name, x + 11, y + 7, WHITE);
-        c.drawTextWithShadow(textRenderer, desc, x + 11, y + 25, MUTED);
+        c.fill(x, y, x + w, y + 34, CARD);
+        c.fill(x, y, x + 3, y + 34, on ? ACCENT : 0xFF40516A);
+        c.drawTextWithShadow(textRenderer, name, x + 11, y + 5, WHITE);
+        c.drawTextWithShadow(textRenderer, desc, x + 11, y + 21, MUTED);
     }
 
     @Override public boolean shouldPause() { return false; }
