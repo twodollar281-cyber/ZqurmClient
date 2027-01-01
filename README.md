@@ -1,33 +1,38 @@
-# Zqurm Client
+# ZqurmClient
 
-An independent Minecraft Java client project, designed with Android/PojavLauncher compatibility in mind.
+**ZqurmClient is intended to become an independent Minecraft Java client with its own launcher and client experience.** It is not intended to be merely a Fabric mod.
 
-## Project direction
-- Minecraft Java Edition
-- Universal play: PvP utilities and Survival quality-of-life features
-- Modular client architecture
-- Customisable HUD and interface
-- Performance-conscious design
-- First integration target: Fabric on Minecraft 1.20.1
+## Product vision
 
-## Android compatibility
-Minecraft Java on Android requires a compatible Java runtime, graphics translation and input layer. This repository starts with the **Minecraft client mod layer**; a standalone Android launcher/runtime is a separate integration project. The first CI artifact is therefore a Fabric mod JAR, not an APK. It can be tested in a compatible Minecraft 1.20.1 Fabric instance, including through a compatible Android Java launcher such as PojavLauncher.
+- A dedicated launcher that starts a locally installed/downloaded Minecraft Java version.
+- A custom client home, profile management, settings and server list.
+- A polished in-game client interface and configurable HUD.
+- PvP and Survival quality-of-life features.
+- Performance profiles and Android-oriented input/UI support.
+- Modular architecture so game integration can evolve without coupling the launcher UI to Minecraft internals.
 
-## Build
-Requires JDK 17 and Gradle 8.7.
-```bash
-gradle build
-```
-The distributable mod JAR is written to `build/libs/`.
+## Important current status
 
-## Initial module plan
-- `core`: client initialisation and shared services
-- `hud`: configurable on-screen information
-- `pvp`: permitted PvP quality-of-life features
-- `survival`: survival utilities
-- `config`: persistent client settings
+This repository currently contains an **early Fabric 1.20.1 integration prototype** (Java 17). It is useful for experimenting with in-game HUD and client-side features, but it is **not yet the independent launcher/client promised by the product vision**. The current CI artifact is a Fabric JAR, not an Android APK or a standalone launcher.
 
-Experimental gameplay-altering modules are opt-in and must respect the rules of the server being joined. No anti-cheat bypass or stealth features are part of this project.
+The next engineering stage is to separate the product into:
+1. **Launcher** — standalone application UI, profiles, version selection and launch orchestration.
+2. **Runtime integration** — starts a Minecraft installation using a compatible Java runtime and graphics/input backend.
+3. **Client layer** — in-game UI, HUD and permitted client-side features.
+4. **Shared core** — settings, profile model, theme, diagnostics and update metadata.
+
+## Platform and account requirements
+
+Android support is a first-class goal, but running Minecraft Java on Android requires a compatible runtime, graphics translation and input integration. A launcher must not redistribute Mojang/Microsoft game assets or bypass account authentication. Users must supply a legitimate game entitlement and authenticate through the supported account flow. The project will not implement anti-cheat bypass or stealth features.
+
+## Current prototype build
+
+The current prototype targets Minecraft 1.20.1, Fabric Loader and Java 17. Its Gradle build produces a mod JAR. This is a temporary client-layer development target, not the final product packaging.
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## License
+
 MIT. See [LICENSE](LICENSE).
