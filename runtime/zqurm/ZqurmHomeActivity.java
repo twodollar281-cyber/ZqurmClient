@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -44,6 +45,8 @@ public final class ZqurmHomeActivity extends LauncherActivity {
     private TextView playerValue;
     private TextView versionValue;
     private TextView statusValue;
+    private ProgressBar downloadProgress;
+    private TextView progressDetails;
     private final Handler launchHandler = new Handler(Looper.getMainLooper());
 
     @Override
@@ -191,11 +194,22 @@ public final class ZqurmHomeActivity extends LauncherActivity {
         page.addView(play, playLp);
         play.setOnClickListener(v -> launchMinecraft());
 
-        statusValue = text("Embedded Android game runtime • local profile",
-                10, muted, false);
+        statusValue = text("Ready • local profile", 10, muted, false);
         statusValue.setGravity(Gravity.CENTER);
-        statusValue.setPadding(0, dp(16), 0, 0);
+        statusValue.setPadding(0, dp(16), 0, dp(8));
         page.addView(statusValue);
+        downloadProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        downloadProgress.setMax(100);
+        downloadProgress.setProgress(0);
+        downloadProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(blue));
+        downloadProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF263B5B));
+        downloadProgress.setVisibility(View.GONE);
+        page.addView(downloadProgress, new LinearLayout.LayoutParams(-1, dp(7)));
+        progressDetails = text("", 10, muted, false);
+        progressDetails.setGravity(Gravity.CENTER);
+        progressDetails.setPadding(0, dp(8), 0, 0);
+        progressDetails.setVisibility(View.GONE);
+        page.addView(progressDetails);
         TextView footer = text("ZQURMCLIENT  /  JAVA EDITION", 9, 0xFF627FA6, true);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, dp(34), 0, 0);
@@ -205,10 +219,25 @@ public final class ZqurmHomeActivity extends LauncherActivity {
     private void launchMinecraft() {
         try {
             prepareRuntimeProfile(getApplicationContext());
-            statusValue.setText("Checking official Minecraft release metadata…");
+            setProgressUi("Checking Minecraft release information…", 0, "Preparing download list");
+            net.kdt.pojavlaunch.tasks.MinecraftDownloader.setProgressListener(
+                    new net.kdt.pojavlaunch.tasks.MinecraftDownloader.ProgressListener() {
+                @Override public void onProgress(String stage, long downloaded, long total,
+                        double speed, long filesDone, long filesTotal, int percent) {
+                    runOnUiThread(() -> setProgressUi(stage, percent,
+                            formatBytes(downloaded) + " downloaded"
+                            + (total > 0 ? " • " + formatBytes(total) + " total" : "")
+                            + (speed > 0 ? " • " + String.format(java.util.Locale.US, "%.1f MB/s", speed) : "")
+                            + (filesTotal > 0 ? " • " + filesDone + "/" + filesTotal + " files" : "")));
+                }
+                @Override public void onFinished() {
+                    runOnUiThread(() -> setProgressUi("All Minecraft files are ready", 100,
+                            "Download and verification complete"));
+                }
+            });
             waitForReleaseMetadata(0);
         } catch (Exception error) {
-            statusValue.setText("Could not start: " + error.getMessage());
+            setProgressUi("Could not start Minecraft", 0, String.valueOf(error.getMessage()));
             new AlertDialog.Builder(this)
                     .setTitle("Minecraft could not start")
                     .setMessage(error.toString())
@@ -220,25 +249,42 @@ public final class ZqurmHomeActivity extends LauncherActivity {
     private void waitForReleaseMetadata(int attempt) {
         if (isFinishing()) return;
         if (AsyncMinecraftDownloader.getListedVersion(versionId) != null) {
-            statusValue.setText("Starting Minecraft " + versionId + "…");
+            setProgressUi("Minecraft files ready • launching game…", 100, "All required files are installed");
             ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
             return;
         }
         File installedJson = new File(Tools.DIR_HOME_VERSION,
                 versionId + File.separator + versionId + ".json");
         if (installedJson.isFile() && installedJson.length() > 0) {
-            statusValue.setText("Starting installed Minecraft " + versionId + "…");
+            setProgressUi("Minecraft files ready • launching game…", 100, "Using installed files • no download needed");
             ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
             return;
         }
         if (attempt >= 40) {
-            statusValue.setText("Release list unavailable. Check internet and try again.");
+            setProgressUi("Could not load release information", 0, "Check your internet connection and try again");
             Toast.makeText(this,
                     "Could not load Minecraft release metadata. Connect to the internet and retry.",
                     Toast.LENGTH_LONG).show();
             return;
         }
         launchHandler.postDelayed(() -> waitForReleaseMetadata(attempt + 1), 500);
+    }
+
+    private void setProgressUi(String stage, int percent, String details) {
+        if (statusValue == null || isFinishing()) return;
+        statusValue.setText(stage);
+        if (downloadProgress != null) {
+            downloadProgress.setVisibility(View.VISIBLE);
+            downloadProgress.setProgress(Math.max(0, Math.min(100, percent)));
+        }
+        if (progressDetails != null) {
+            progressDetails.setVisibility(View.VISIBLE);
+            progressDetails.setText(details);
+        }
+    }
+
+    private String formatBytes(long bytes) {
+        return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024d * 1024d));
     }
 
     private void editPlayer() {
