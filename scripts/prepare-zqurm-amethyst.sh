@@ -146,3 +146,51 @@ if 'android:name="dev.zqurm.client.launcher.ZqurmHomeActivity"' not in manifest:
 manifest_path.write_text(manifest, encoding="utf-8")
 print("Integrated ZqurmClient home UI with Amethyst's in-process game runtime.")
 PY
+
+
+# Make the in-game settings pull-tab always available, and ensure a virtual
+# mouse toggle exists in the touch controls. Amethyst supplies the cursor,
+# touchpad gestures, pointer capture and hardware mouse input path.
+python3 - "$APP/src/main/java/net/kdt/pojavlaunch/MainActivity.java" \
+          "$APP/src/main/java/net/kdt/pojavlaunch/customcontrols/handleview/DrawerPullButton.java" <<'PY'
+from pathlib import Path
+import sys
+main_path, pull_path = map(Path, sys.argv[1:])
+main = main_path.read_text(encoding="utf-8")
+old_visibility = "mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);"
+if old_visibility not in main:
+    raise SystemExit("Could not locate in-game settings button visibility rule")
+main = main.replace(old_visibility, "mDrawerPullButton.setVisibility(View.VISIBLE);", 1)
+anchor = """        mDrawerPullButton.setVisibility(View.VISIBLE);
+        mControlLayout.toggleControlVisible();
+"""
+inject = """        // Ensure a virtual-mouse toggle is present in the selected touch layout.
+        boolean hasVirtualMouse = false;
+        if (mControlLayout.getLayout() != null &&
+                mControlLayout.getLayout().mControlDataList != null) {
+            for (ControlData control : mControlLayout.getLayout().mControlDataList) {
+                if (control.keycodes != null) {
+                    for (int keycode : control.keycodes) {
+                        if (keycode == ControlData.SPECIALBTN_VIRTUALMOUSE) hasVirtualMouse = true;
+                    }
+                }
+            }
+        }
+        if (!hasVirtualMouse) {
+            mControlLayout.addControlButton(new ControlData(ControlData.getSpecialButtons()[4]));
+        }
+        mDrawerPullButton.setVisibility(View.VISIBLE);
+        mControlLayout.toggleControlVisible();
+"""
+if anchor not in main:
+    raise SystemExit("Could not locate control layout initialization anchor")
+main = main.replace(anchor, inject, 1)
+main_path.write_text(main, encoding="utf-8")
+
+pull = pull_path.read_text(encoding="utf-8")
+if "setAlpha(0.33f);" not in pull:
+    raise SystemExit("Could not locate settings tab opacity")
+pull = pull.replace("setAlpha(0.33f);", "setAlpha(0.72f);", 1)
+pull = pull.replace("private void init(){", 'private void init(){\n        setContentDescription("Game settings and touch controls");', 1)
+pull_path.write_text(pull, encoding="utf-8")
+PY
